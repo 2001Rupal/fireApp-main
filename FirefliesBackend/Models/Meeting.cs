@@ -13,6 +13,8 @@ namespace FirefliesBackend.Models
         public string Summary { get; set; }
         public string SummaryFileContent { get; set; }
         public string? BulletGist { get; set; } // ✅ NEW FIELD
+        public string? ActionItems { get; set; } // ✅ NAYI PROPERTY
+        public string? Keywords { get; set; }    // ✅ NAYI PROPERTY
         public byte[]? AudioData { get; set; }
         public string? AudioFileName { get; set; }
         

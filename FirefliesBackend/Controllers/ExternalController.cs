@@ -61,10 +61,14 @@ namespace FirefliesBackend.Controllers
                                 : JsonSerializer.Deserialize<object[]>(dbMeeting.TranscriptJson),
                     summary = new
                     {
-                        overview = dbMeeting.Summary,
+                       overview = dbMeeting.Summary,
                         short_summary = dbMeeting.Summary,
-                        bullet_gist = dbMeeting.BulletGist
+                        bullet_gist = dbMeeting.BulletGist,
+                        action_items = string.IsNullOrWhiteSpace(dbMeeting.ActionItems) ? null : JsonSerializer.Deserialize<object>(dbMeeting.ActionItems), // ✅ NAYI LINE
+                        keywords = string.IsNullOrWhiteSpace(dbMeeting.Keywords) ? null : JsonSerializer.Deserialize<object>(dbMeeting.Keywords)          // ✅ NAYI LINE
                     },
+
+                    
                     summaryFileContent = dbMeeting.SummaryFileContent, 
                      audio_url = dbMeeting.AudioData != null ? $"/api/meetings/{dbMeeting.Id}/audio" : null
 
@@ -85,6 +89,8 @@ namespace FirefliesBackend.Controllers
       overview
       short_summary
       bullet_gist
+      action_items
+      keywords
       extended_sections {
         title
         content
@@ -101,7 +107,9 @@ namespace FirefliesBackend.Controllers
             {
                 // 🔹 Extract extended_sections
                 string? bulletGist = null;
-    var extendedSections = "";
+                string? actionItems = null; // ✅ Naya variable
+                string? keywords = null;    // ✅ Naya variable
+                var extendedSections = "";
 
     if (transcriptEl.TryGetProperty("summary", out var summaryEl))
                 {
@@ -109,6 +117,16 @@ namespace FirefliesBackend.Controllers
                     {
                         bulletGist = bgEl.GetString();
                     }
+                    // ✅ Naya Code ActionItems aur Keywords ke liye
+                    if (summaryEl.TryGetProperty("action_items", out var aiEl) && aiEl.ValueKind != JsonValueKind.Null)
+                    {
+                        actionItems = aiEl.ToString(); // Assuming it might be an array, save as JSON string
+                    }
+                    if (summaryEl.TryGetProperty("keywords", out var kwEl) && kwEl.ValueKind != JsonValueKind.Null)
+                    {
+                        keywords = kwEl.ToString(); // Assuming it might be an array, save as JSON string
+                    }
+
 
                     if (summaryEl.TryGetProperty("extended_sections", out var extEl) && extEl.ValueKind == JsonValueKind.Array)
                     {
@@ -128,8 +146,11 @@ namespace FirefliesBackend.Controllers
                     DurationSeconds = transcriptEl.TryGetProperty("duration", out var dur) && dur.TryGetInt32(out var duration) ? duration : 0,
                     TranscriptJson = transcriptEl.TryGetProperty("sentences", out var s) ? s.ToString() : "[]",
                     Summary = transcriptEl.TryGetProperty("summary", out var su) && su.TryGetProperty("overview", out var ov) ? ov.GetString() ?? "" : "",
-                    BulletGist = bulletGist, // ✅ bullet_gist save karein
-                    SummaryFileContent = extendedSections // ✅ extended_sections save karein
+                    ActionItems = actionItems, 
+                    Keywords = keywords, 
+                    BulletGist = bulletGist, 
+
+                    SummaryFileContent = extendedSections 
                 };
                 
 

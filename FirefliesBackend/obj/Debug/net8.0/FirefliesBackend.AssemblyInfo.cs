@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FirefliesBackend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4aecb26cf8c24eaa5457aeaf41d06eb94d569e89")]
 [assembly: System.Reflection.AssemblyProductAttribute("FirefliesBackend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FirefliesBackend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

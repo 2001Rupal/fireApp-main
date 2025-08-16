@@ -30,6 +30,9 @@ namespace FirefliesBackend.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ActionItems")
+                        .HasColumnType("longtext");
+
                     b.Property<byte[]>("AudioData")
                         .HasColumnType("longblob");
 
@@ -47,6 +50,9 @@ namespace FirefliesBackend.Migrations
 
                     b.Property<string>("FirefliesId")
                         .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Keywords")
                         .HasColumnType("longtext");
 
                     b.Property<DateTime?>("MeetingDate")

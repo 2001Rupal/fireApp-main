@@ -373,3 +373,4 @@ E:\Virim\fireApp-main\FirefliesBackend\obj\Debug\net8.0\rjsmrazor.dswa.cache.jso
 E:\Virim\fireApp-main\FirefliesBackend\obj\Debug\net8.0\rjsmcshtml.dswa.cache.json
 E:\Virim\fireApp-main\FirefliesBackend\obj\Debug\net8.0\staticwebassets.build.json.cache
 E:\Virim\fireApp-main\FirefliesBackend\obj\Debug\net8.0\staticwebassets.build.endpoints.json
+E:\Virim\fireApp-main\FirefliesBackend\obj\Debug\net8.0\FirefliesBackend.sourcelink.json
