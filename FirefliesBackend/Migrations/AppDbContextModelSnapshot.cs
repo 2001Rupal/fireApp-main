@@ -33,10 +33,7 @@ namespace FirefliesBackend.Migrations
                     b.Property<string>("ActionItems")
                         .HasColumnType("longtext");
 
-                    b.Property<byte[]>("AudioData")
-                        .HasColumnType("longblob");
-
-                    b.Property<string>("AudioFileName")
+                    b.Property<string>("AudioUrl")
                         .HasColumnType("longtext");
 
                     b.Property<string>("BulletGist")
@@ -47,6 +44,9 @@ namespace FirefliesBackend.Migrations
 
                     b.Property<int>("DurationSeconds")
                         .HasColumnType("int");
+
+                    b.Property<string>("ExtendedSectionsJson")
+                        .HasColumnType("longtext");
 
                     b.Property<string>("FirefliesId")
                         .IsRequired()
@@ -66,12 +66,18 @@ namespace FirefliesBackend.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<string>("SummaryPreferencesJson")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("TranscriptJson")
                         .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("UserEditedSummary")
                         .HasColumnType("longtext");
 
                     b.HasKey("Id");

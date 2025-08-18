@@ -1,387 +1,43 @@
 
 
-// import { useEffect, useState, useRef } from "react";
-// import { useParams, useNavigate } from "react-router-dom";
-// import { Download, ArrowLeftFromLine, Music4 } from 'lucide-react'; // Music4 icon import karen
-
-// const API = import.meta.env.VITE_API_BASE_URL || "";
-
-// // Helper functions (koi badlav nahin)
-// function parseDate(value) {
-//   if (!value) return null;
-//   const n = typeof value === "number" ? value : Number(value) || null;
-//   return n ? new Date(n) : new Date(value);
-// }
-
-
-// function useAutosizeTextArea(textAreaRef, value) {
-//   useEffect(() => {
-//     if (textAreaRef?.current) {
-//       textAreaRef.current.style.height = "auto";
-//       textAreaRef.current.style.height = `${textAreaRef.current.scrollHeight}px`;
-//     }
-//   }, [textAreaRef, value]);
-// }
-
-// export default function MeetingDetail() {
-//   const { id } = useParams();
-//   const navigate = useNavigate();
-//   const [meeting, setMeeting] = useState(null);
-// const [summaryText, setSummaryText] = useState(""); // ✅ 'summary' ko 'summaryText' naam diya
-//   // const [displaySummary, setDisplaySummary] = useState(""); 
-//   const [dbId, setDbId] = useState(null);
-//   const [loading, setLoading] = useState(true);
-//   const [saving, setSaving] = useState(false);
-//   const [transcriptOpen, setTranscriptOpen] = useState(false);
-//   // ✅ NAYA STATE
-//   const [summaryPreferences, setSummaryPreferences] = useState({
-//     overview: true,
-//     action_items: true,
-//     keywords: true,
-//     bullet_gist: true,
-//     extended_sections: true,
-//   });
-
-//   const textAreaRef = useRef(null);
-
-//   useAutosizeTextArea(textAreaRef, summary);
-
-//   useEffect(() => {
-//     setLoading(true);
-//     fetch(`${API}/api/external/meetings/${id}`)
-//       .then(async (res) => {
-//         if (!res.ok) throw new Error(await res.text());
-//         return res.json();
-//       })
-//       .then((data) => {
-//         setMeeting(data);
-//         setSummary(data.summary?.overview ?? data.summary?.short_summary ?? "");
-//         upsertMeetingToDb(data);
-//       })
-//       .catch((err) => {
-//         console.error(err);
-//         alert("Failed to load meeting details.");
-//       })
-//       .finally(() => setLoading(false));
-//   }, [id]);
-  
-//   // ✅ NAYA useEffect LOGIC
-// useEffect(() => {
-//   // Step 1: Safety Check - Agar meeting ka data abhi nahi aaya hai, to kuch mat karo.
-//   if (!meeting?.summary) {
-//     return; 
-//   }
-
-//   // Step 2: Shuruaat - Ek khaali string banayein jismein hum summary jodenge.
-//   let finalSummary = "";
-//   const summaryData = meeting.summary;
-
-//   // Step 3: Ek-ek karke sections ko check karo aur jodo.
-
-//   // SECTION: Overview
-//   if (summaryPreferences.overview && (summaryData.overview || summaryData.short_summary)) {
-//     finalSummary += `## Overview\n${summaryData.overview || summaryData.short_summary}\n\n`;
-//   }
-
-//   // SECTION: Action Items (Yeh ek array ho sakta hai)
-//   if (summaryPreferences.action_items && summaryData.action_items && summaryData.action_items.length > 0) {
-//     // .join('\n') array ke har item ko nayi line mein daal dega.
-//     finalSummary += `## Action Items\n${summaryData.action_items.join('\n')}\n\n`;
-//   }
-
-//   // SECTION: Keywords (Yeh bhi ek array ho sakta hai)
-//   if (summaryPreferences.keywords && summaryData.keywords && summaryData.keywords.length > 0) {
-//     // .join(', ') array ke items ke beech comma laga dega.
-//     finalSummary += `## Keywords\n${summaryData.keywords.join(', ')}\n\n`;
-//   }
-
-//   // SECTION: Key Points / Bullet Gist
-//   if (summaryPreferences.bullet_gist && summaryData.bullet_gist) {
-//     finalSummary += `## Key Points\n${summaryData.bullet_gist}\n\n`;
-//   }
-
-//   // SECTION: Detailed Sections / Extended Sections
-//   const extendedSummary = meeting.summaryFileContent; // Backend se aa raha hai
-//   if (summaryPreferences.extended_sections && extendedSummary) {
-//     finalSummary += `## Detailed Sections\n${extendedSummary}\n\n`;
-//   }
-
-//   // Step 4: Final Step - Jo nayi summary bani hai, use 'displaySummary' state mein daal do.
-//   setSummaryText(finalSummary); // ✅ setDisplaySummary ki jagah setSummaryText
-
-
-// }, [meeting]); // Dependency Array: Yeh effect tab chalega jab 'meeting' ya 'summaryPreferences' badlega.
-
-
-// // ... useEffect ke baad ...
-
-// const handleRegenerateSummary = () => {
-//   // User ko warn karein ki manual changes overwrite ho jayenge
-//   if (!window.confirm("This will overwrite any manual edits. Are you sure you want to regenerate the summary?")) {
-//     return;
-//   }
-
-//   if (!meeting?.summary) return;
-
-//   // Wahi filtering logic jo useEffect mein tha
-//   let finalSummary = "";
-//   const summaryData = meeting.summary;
-
-//   if (summaryPreferences.overview && (summaryData.overview || summaryData.short_summary)) {
-//     finalSummary += `## Overview\n${summaryData.overview || summaryData.short_summary}\n\n`;
-//   }
-//   if (summaryPreferences.action_items && summaryData.action_items) {
-//     finalSummary += `## Action Items\n${summaryData.action_items.join('\n')}\n\n`;
-//   }
-//   // ... (baaki saare summary parts ka logic) ...
-//    if (summaryPreferences.keywords && summaryData.keywords) {
-//     finalSummary += `## Keywords\n${summaryData.keywords.join(', ')}\n\n`;
-//   }
-//   if (summaryPreferences.bullet_gist && summaryData.bullet_gist) {
-//     finalSummary += `## Key Points\n${summaryData.bullet_gist}\n\n`;
-//   }
-//   const extendedSummary = meeting.summaryFileContent;
-//   if (summaryPreferences.extended_sections && extendedSummary) {
-//     finalSummary += `## Detailed Sections\n${extendedSummary}\n\n`;
-//   }
-
-//   // Textarea ke state ko naye summary se update kar dein
-//   setSummaryText(finalSummary);
-// };
-
-
-//   // Niche ke functions mein koi badlav nahin
-//   async function upsertMeetingToDb(data) {
-//     try {
-//       const extendedSummary = data.summary?.extended_sections
-//         ?.map(e => `➡️ ${e.title}:\n${e.content}`)
-//         .join('\n\n') ?? "";
-
-//       const meetingDate = data?.date ? (typeof data.date === "number" ? new Date(Number(data.date)).toISOString() : new Date(data.date).toISOString()) : null;
-
-//       const payload = {
-//         FirefliesId: String(data?.id ?? ""),
-//         Title: data?.title ?? "",
-//         MeetingDate: meetingDate,
-//         DurationSeconds: Math.round(Number(data?.duration ?? 0)),
-//         TranscriptJson: JSON.stringify(data?.sentences ?? []),
-//         Summary: data?.summary?.overview ?? data?.summary?.short_summary ?? "",
-//         BulletGist: data.summary?.bullet_gist ?? "",
-//         SummaryFileContent: extendedSummary
-//       };
-//       const res = await fetch(`${API}/api/meetings/upsert`, {
-//         method: "POST",
-//         headers: { "Content-Type": "application/json" },
-//         body: JSON.stringify(payload)
-//       });
-//       if (!res.ok) throw new Error(await res.text() || `Status ${res.status}`);
-//       const saved = await res.json();
-//       if (saved?.id) setDbId(saved.id);
-//     } catch (err) {
-//       console.error("Upsert failed:", err);
-//     }
-//   }
-
-//   async function downloadSummaryFile() {
-//     if (!dbId) return alert("Meeting not saved in DB yet.");
-//     try {
-//         const res = await fetch(`${API}/api/meetings/${dbId}/download-summary`);
-//         if (!res.ok) throw new Error(await res.text());
-//         const blob = await res.blob();
-//         const url = window.URL.createObjectURL(blob);
-//         const a = document.createElement("a");
-//         a.href = url;
-//         a.download = "summary.txt";
-//         document.body.appendChild(a);
-//         a.click();
-//         a.remove();
-//         window.URL.revokeObjectURL(url);
-//     } catch (err) {
-//         console.error(err);
-//         alert("Failed to download summary.");
-//     }
-//   }
-
-//   async function updateSummary() {
-//     if (!dbId) return alert("Wait until meeting is saved to DB first.");
-//     setSaving(true);
-//     try {
-//       const res = await fetch(`${API}/api/meetings/${dbId}/summary`, {
-//         method: "PUT",
-//         headers: { "Content-Type": "application/json" },
-//         body: JSON.stringify({ summary })
-//       });
-//       if (!res.ok) throw new Error(await res.text());
-//       alert("Summary updated successfully.");
-//     } catch (err) {
-//       console.error(err);
-//       alert(`Summary update failed: ${err.message}`);
-//     } finally {
-//       setSaving(false);
-//     }
-//   }
-
-//   if (loading) return <div style={{ textAlign: "center", marginTop: "60px" }}>Loading meeting details...</div>;
-//   if (!meeting) return <div style={{ textAlign: "center", marginTop: "60px" }}>Meeting not found.</div>;
-
-//   const d = parseDate(meeting.date);
-  
-//   // --- AUDIO URL LOGIC ---
-//   const audioSrc = meeting?.audio_url 
-//     ? (meeting.audio_url.startsWith('http') ? meeting.audio_url : `${API}${meeting.audio_url}`) 
-//     : null;
-//   // --- END AUDIO URL LOGIC ---
-// const bulletGist = meeting.summary?.bullet_gist;
-
-// const extendedSummary = meeting.summaryFileContent ?? 
-//     (meeting.summary?.extended_sections
-//       ?.map(e => `➡️ ${e.title}:\n${e.content}`)
-//       .join('\n\n'));
-
-
-//   return (
-//     <div style={{ padding: "20px", maxWidth: "960px", margin: "auto" }}>
-//       {/* Header */}
-//       <div style={{ display: "flex", alignItems: "center", gap: "20px", marginBottom: "28px", flexWrap: "wrap", position: "sticky", top: 0, backgroundColor: "var(--card)", padding: "14px 24px", boxShadow: "0 2px 8px rgba(0,0,0,0.1)", zIndex: 100, borderRadius: "10px" }}>
-//         <button onClick={() => navigate(-1)} aria-label="Go back"><ArrowLeftFromLine /></button>
-//         <div style={{ flex: "1 1 auto", minWidth: 0 }}>
-//           <h2 style={{ margin: 0, fontWeight: 700, fontSize: "1.8rem", color: "var(--accent-2)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={meeting.title}>
-//             {meeting.title}
-//           </h2>
-//           <div style={{ color: "var(--muted)", fontSize: "0.9rem", whiteSpace: "nowrap", marginTop: "4px" }}>
-//             {d ? d.toLocaleString() : ""} • Duration: {Math.round(meeting.duration)} Minutes
-//           </div>
-//         </div>
-//       </div>
-
-//       {/* ✅ NAYA CUSTOMIZATION SECTION */}
-// <section style={{ backgroundColor: "var(--card)", padding: "24px", borderRadius: "14px", boxShadow: "0 12px 36px rgba(15,23,42,0.1)", marginBottom: "20px" }}>
-//   <h3 style={{ fontWeight: 600, marginBottom: "16px", fontSize: "1.15rem", color: "var(--accent)" }}>
-//     Customize Summary
-//   </h3>
-//   <div style={{ display: "flex", flexWrap: "wrap", gap: "16px" }}>
-//     {Object.keys(summaryPreferences).map((key) => (
-//       <label key={key} style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }}>
-//         <input
-//           type="checkbox"
-//           checked={summaryPreferences[key]}
-//           onChange={() => {
-//             setSummaryPreferences(prev => ({ ...prev, [key]: !prev[key] }));
-//           }}
-//         />
-//         {/* key ko behtar format mein dikhane ke liye */}
-//         {key.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
-//       </label>
-//     ))}
-//   </div>
-// </section>
-
-//      {/* Summary */}
-//       <section style={{ backgroundColor: "var(--card)", padding: "24px", borderRadius: "14px", boxShadow: "0 12px 36px rgba(15,23,42,0.1)", marginBottom: "32px", display: "flex", flexDirection: "column" }}>
-//         <div style={{ marginTop: "20px", display: "flex", gap: "16px", justifyContent: "space-between" }}>
-//           <label htmlFor="summary-textarea" style={{ fontWeight: 600, marginBottom: "12px", fontSize: "1.15rem", color: "var(--accent)" }}>
-//             Meeting Summary (editable)
-//           </label>
-//           <button onClick={downloadSummaryFile}><Download /></button>
-//         </div>
-//         <textarea id="summary-textarea" ref={textAreaRef} value={summary} onChange={(e) => setSummary(e.target.value)} rows={6} placeholder="Edit the meeting summary here..." aria-label="Edit meeting summary" style={{ resize: "vertical", fontFamily: "inherit", fontSize: "1rem", padding: "14px", borderRadius: "10px", border: "1px solid var(--border-muted)", transition: "border-color 0.3s ease", minHeight: "140px", maxHeight: "250px", boxSizing: "border-box" }} />
-//         <div style={{ marginTop: "20px", display: "flex", gap: "16px", justifyContent: "space-between" }}>
-//           <button onClick={updateSummary} disabled={!dbId || saving} aria-live="polite" className="btn btn-primary">
-//             {saving ? "Updating..." : "Update Summary"}
-//           </button>
-//           <button disabled={!dbId} className="btn btn-secondary">
-//             Next
-//           </button>
-//         </div>
-//       </section>
-// {/* ✅ NEW: Key Points (Bullet Gist) Section */}
-//       {bulletGist && (
-//         <section style={{ backgroundColor: "var(--card)", padding: "24px", borderRadius: "14px", boxShadow: "0 12px 36px rgba(15,23,42,0.1)", marginBottom: "32px" }}>
-//           <h3 style={{ fontWeight: 600, marginBottom: "16px", fontSize: "1.15rem", color: "var(--accent)" }}>
-//             Key Points
-//           </h3>
-//           <div 
-//             style={{ whiteSpace: 'pre-wrap', lineHeight: '1.6' }}
-//             dangerouslySetInnerHTML={{ __html: bulletGist.replace(/\n/g, '<br />') }}
-//           />
-//         </section>
-//       )}
-//       {/* ✅ NEW: Detailed Sections (Extended Summary) */}
-//       {extendedSummary && (
-//         <section style={{ backgroundColor: "var(--card)", padding: "24px", borderRadius: "14px", boxShadow: "0 12px 36px rgba(15,23,42,0.1)", marginBottom: "32px" }}>
-//           <h3 style={{ fontWeight: 600, marginBottom: "16px", fontSize: "1.15rem", color: "var(--accent)" }}>
-//             Detailed Sections
-//           </h3>
-//           <div style={{ whiteSpace: 'pre-wrap', lineHeight: '1.6' }}>
-//             {extendedSummary}
-//           </div>
-//         </section>
-//       )}
-
-
-
-//      {/* Transcript toggle */}
-//       <div style={{ marginBottom: "12px" }}>
-//         <button onClick={() => setTranscriptOpen((open) => !open)} aria-expanded={transcriptOpen} aria-controls="transcript-section" style={{ padding: "10px 20px", borderRadius: "12px" }} className="btn btn-ghost">
-//           {transcriptOpen ? "Hide Transcript ▲" : "Show Transcript ▼"}
-//         </button>
-//       </div>
-
-//       {/* Transcript Section */}
-//       <section id="transcript-section" tabIndex={0} aria-label="Meeting transcript" style={{ maxHeight: transcriptOpen ? "350px" : "0", overflowY: transcriptOpen ? "auto" : "hidden", transition: "max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1)", backgroundColor: "var(--card)", padding: transcriptOpen ? "16px" : "0 16px", borderRadius: "14px", boxShadow: transcriptOpen ? "0 12px 36px rgba(15,23,42,0.1)" : "none", marginBottom: transcriptOpen ? "40px" : "0" }}>
-//         {transcriptOpen && (
-//           <>
-//             {/* Audio Player */}
-//             {audioSrc && (
-//               <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "6px 10px", borderRadius: "8px", background: "rgba(255, 255, 255, 0.04)", border: "1px solid rgba(255, 255, 255, 0.08)", marginBottom: "10px" }}>
-//                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-//                   <Music4 size={20} color="var(--accent)" />
-//                   <span style={{ fontSize: "0.85rem", color: "var(--accent)", whiteSpace: "nowrap" }}>
-//                     Want to listen to the Transcript?
-//                   </span>
-//                 </div>
-//                 <audio controls src={audioSrc} style={{ height: "28px", minWidth: "120px", maxWidth: "250px" }}>
-//                   Your browser does not support the audio element.
-//                 </audio>
-//               </div>
-//             )}
-//             {/* Transcript Text */}
-//             {meeting.sentences?.length ? (
-//               meeting.sentences.map((s) => (
-//                 <p key={s.index} style={{ marginBottom: "12px", wordBreak: "break-word" }}>
-//                   <b style={{ color: "var(--accent-2)", fontStyle: "italic" }}>{s.speaker_name ?? "Speaker"}</b>: {s.text}
-//                 </p>
-//               ))
-//             ) : (
-//               <div style={{ padding: "24px", textAlign: "center", fontStyle: "italic" }}>
-//                 Transcript not available
-//               </div>
-//             )}
-//           </>
-//         )}
-//       </section>
-
-//     </div>
-//   );
-// }
-
-
-
+// File: MeetingDetail.jsx
 
 import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Download, ArrowLeftFromLine, Music4 } from 'lucide-react';
+import { Download, ArrowLeftFromLine, Save, RefreshCw, Check, Settings2 } from 'lucide-react';
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 const API = import.meta.env.VITE_API_BASE_URL || "";
 
-// Helper function: parseDate
+// Helper functions (no changes)
 function parseDate(value) {
   if (!value) return null;
   const n = typeof value === "number" ? value : Number(value) || null;
   return n ? new Date(n) : new Date(value);
 }
 
-// Helper hook: useAutosizeTextArea
+// Add this helper function at the top of MeetingDetail.jsx
+
+function safeJsonParse(str) {
+  if (typeof str !== 'string') {
+    return str; // Return as is if it's not a string
+  }
+  try {
+    const trimmed = str.trim();
+    // Only parse if it looks like a JSON object or array
+    if ((trimmed.startsWith('{') && trimmed.endsWith('}')) || (trimmed.startsWith('[') && trimmed.endsWith(']'))) {
+      return JSON.parse(str);
+    }
+  } catch (e) {
+    console.warn("Failed to parse JSON string, returning as is:", str);
+    return str; // If parsing fails, return the original string
+  }
+  // If it's not a JSON-like string, return it as is
+  return str;
+}
+
+
 function useAutosizeTextArea(textAreaRef, value) {
   useEffect(() => {
     if (textAreaRef?.current) {
@@ -391,85 +47,147 @@ function useAutosizeTextArea(textAreaRef, value) {
   }, [textAreaRef, value]);
 }
 
+const CustomCheckbox = ({ label, checked, onChange }) => (
+    <label onClick={onChange} style={{ display: "flex", alignItems: "center", gap: "10px", cursor: "pointer", fontSize: '15px', color: '#334155' }}>
+      <div style={{
+        width: '20px', height: '20px',
+        borderRadius: '6px', border: '2px solid #cbd5e1',
+        backgroundColor: checked ? '#4f46e5' : 'transparent',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        transition: 'all 0.2s ease-in-out',
+        pointerEvents: 'none'
+      }}>
+        {checked && <Check size={14} color="white" strokeWidth={3} />}
+      </div>
+      {label}
+    </label>
+);
+
+const LoadingSkeleton = () => (
+  <div style={{ padding: "24px", maxWidth: "1000px", margin: "auto" }}>
+    <style>{`@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }`}</style>
+    <div style={{ height: '70px', backgroundColor: '#e2e8f0', borderRadius: '14px', marginBottom: '32px', animation: 'pulse 1.5s infinite' }}></div>
+    <div style={{ height: '220px', backgroundColor: 'white', borderRadius: '16px', marginBottom: '32px', animation: 'pulse 1.5s infinite 0.2s' }}></div>
+    <div style={{ height: '350px', backgroundColor: 'white', borderRadius: '16px', animation: 'pulse 1.5s infinite 0.4s' }}></div>
+  </div>
+);
+
+// Main Component
 export default function MeetingDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [meeting, setMeeting] = useState(null);
-  // ✅ FIX: Sirf ek state 'summaryText' rakha hai textarea ke liye.
   const [summaryText, setSummaryText] = useState("");
   const [dbId, setDbId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
-
-  const [summaryPreferences, setSummaryPreferences] = useState({
-    overview: true,
-    action_items: true,
-    keywords: true,
-    bullet_gist: true,
-    extended_sections: true,
-  });
+  const [summaryPreferences, setSummaryPreferences] = useState(null);
+  const [previewMode, setPreviewMode] = useState(true);
 
   const textAreaRef = useRef(null);
-
-  // ✅ FIX: useAutosizeTextArea ko 'summaryText' se connect kiya hai.
   useAutosizeTextArea(textAreaRef, summaryText);
 
-  // Initial data fetch
+  // ✅ **UPDATED DATA FETCHING useEffect**
+  // In MeetingDetail.jsx
+
   useEffect(() => {
     setLoading(true);
     fetch(`${API}/api/external/meetings/${id}`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(await res.text());
+    .then(res => {
+        // First, check if the response was successful (status 200-299)
+        if (!res.ok) {
+            // If not, read the response body as text and throw an error.
+            // This will be caught by the .catch() block.
+            return res.text().then(text => { 
+                try {
+                    // Try to parse it as JSON (for our custom backend errors)
+                    const errorJson = JSON.parse(text);
+                    throw new Error(errorJson.message || 'An unknown error occurred.');
+                } catch (e) {
+                    // If it's not JSON, just throw the raw text
+                    throw new Error(text || 'An unknown server error occurred.');
+                }
+            });
+        }
+        // If successful, parse the JSON body and continue
         return res.json();
-      })
-      .then((data) => {
-        setMeeting(data);
-        // ✅ FIX: Yahan se setSummary hata diya hai. Ab yeh kaam neeche wala useEffect karega.
-        upsertMeetingToDb(data);
-      })
-      .catch((err) => {
-        console.error(err);
-        alert("Failed to load meeting details.");
-      })
-      .finally(() => setLoading(false));
+    })
+    .then(data => {
+      let meetingData = data.transcript ? data.transcript : data;
+      const databaseId = data.dbId ? data.dbId : meetingData.dbId;
+
+      meetingData.sentences = safeJsonParse(meetingData.sentences);
+      if (meetingData.summary) {
+        meetingData.summary.action_items = safeJsonParse(meetingData.summary.action_items);
+        meetingData.summary.keywords = safeJsonParse(meetingData.summary.keywords);
+        meetingData.summary.extended_sections = safeJsonParse(meetingData.summary.extended_sections);
+      }
+
+      setMeeting(meetingData);
+      if (databaseId) { setDbId(databaseId); }
+      upsertMeetingToDb(meetingData);
+
+      if (data.summaryPreferencesJson) {
+        setSummaryPreferences(JSON.parse(data.summaryPreferencesJson));
+      } else {
+        const extendedPrefs = {};
+        if (meetingData.summary?.extended_sections && Array.isArray(meetingData.summary.extended_sections)) {
+          meetingData.summary.extended_sections.forEach(section => {
+            extendedPrefs[section.title] = false;
+          });
+        }
+        setSummaryPreferences({
+          overview: true, action_items: true, keywords: true, bullet_gist: true,
+          extended_sections: extendedPrefs
+        });
+      }
+      
+      if (data.userEditedSummary) {
+        setSummaryText(data.userEditedSummary);
+      } else {
+        let finalSummary = "";
+        const summaryData = meetingData.summary;
+        if (summaryData) { // Check if summaryData exists
+            const tempPrefs = data.summaryPreferencesJson ? JSON.parse(data.summaryPreferencesJson) : { overview: true, action_items: true, keywords: true, bullet_gist: true };
+
+            if (tempPrefs.overview && (summaryData.overview || summaryData.short_summary)) {
+              finalSummary += `## Overview\n${summaryData.overview || summaryData.short_summary}\n\n`;
+            }
+            if (tempPrefs.action_items && summaryData.action_items) {
+              if (Array.isArray(summaryData.action_items) && summaryData.action_items.length > 0) {
+                finalSummary += `## Action Items\n- ${summaryData.action_items.join('\n- ')}\n\n`;
+              } else if (typeof summaryData.action_items === 'string') {
+                finalSummary += `## Action Items\n${summaryData.action_items}\n\n`;
+              }
+            }
+            if (tempPrefs.keywords && summaryData.keywords) {
+              if (Array.isArray(summaryData.keywords) && summaryData.keywords.length > 0) {
+                finalSummary += `## Keywords\n${summaryData.keywords.join(', ')}\n\n`;
+              } else if (typeof summaryData.keywords === 'string') {
+                 finalSummary += `## Keywords\n${summaryData.keywords}\n\n`;
+              }
+            }
+            if (tempPrefs.bullet_gist && summaryData.bullet_gist) {
+              finalSummary += `## Key Points\n${summaryData.bullet_gist}\n\n`;
+            }
+        }
+        setSummaryText(finalSummary);
+      }
+    })
+    .catch((err) => { 
+        console.error("Caught error:", err); 
+        alert(`Failed to load meeting details: ${err.message}`);
+    })
+    .finally(() => setLoading(false));
   }, [id]);
 
-  // useEffect jo page load par default summary banata hai
-  useEffect(() => {
-    if (!meeting?.summary) return;
 
-    let finalSummary = "";
-    const summaryData = meeting.summary;
-
-    if (summaryPreferences.overview && (summaryData.overview || summaryData.short_summary)) {
-      finalSummary += `## Overview\n${summaryData.overview || summaryData.short_summary}\n\n`;
-    }
-    if (summaryPreferences.action_items && Array.isArray(summaryData.action_items)) {
-      finalSummary += `## Action Items\n${summaryData.action_items.join('\n')}\n\n`;
-    }
-    if (summaryPreferences.keywords && Array.isArray(summaryData.keywords)) {
-      finalSummary += `## Keywords\n${summaryData.keywords.join(', ')}\n\n`;
-    }
-    if (summaryPreferences.bullet_gist && summaryData.bullet_gist) {
-      finalSummary += `## Key Points\n${summaryData.bullet_gist}\n\n`;
-    }
-    const extendedSummary = meeting.summaryFileContent ??
-      (meeting.summary?.extended_sections?.map(e => `➡️ ${e.title}:\n${e.content}`).join('\n\n'));
-    if (summaryPreferences.extended_sections && extendedSummary) {
-      finalSummary += `## Detailed Sections\n${extendedSummary}\n\n`;
-    }
-    
-    setSummaryText(finalSummary);
-  }, [meeting]); // ✅ FIX: Dependency mein sirf 'meeting' hai, taaki yeh sirf ek baar chale jab data aaye.
-
-
-  // Regenerate summary button ka function
   const handleRegenerateSummary = () => {
-    if (!window.confirm("This will overwrite any manual edits. Are you sure?")) {
+    if (!window.confirm("This will overwrite any manual edits in the text area. Are you sure you want to regenerate the summary?")) {
       return;
     }
-    if (!meeting?.summary) return;
+    if (!meeting?.summary || !summaryPreferences) return;
 
     let finalSummary = "";
     const summaryData = meeting.summary;
@@ -477,216 +195,396 @@ export default function MeetingDetail() {
     if (summaryPreferences.overview && (summaryData.overview || summaryData.short_summary)) {
       finalSummary += `## Overview\n${summaryData.overview || summaryData.short_summary}\n\n`;
     }
-    if (summaryPreferences.action_items && Array.isArray(summaryData.action_items)) {
-      finalSummary += `## Action Items\n${summaryData.action_items.join('\n')}\n\n`;
+    if (summaryPreferences.action_items && Array.isArray(summaryData.action_items) && summaryData.action_items.length > 0) {
+      finalSummary += `## Action Items\n- ${summaryData.action_items.join('\n- ')}\n\n`;
     }
-    if (summaryPreferences.keywords && Array.isArray(summaryData.keywords)) {
+    if (summaryPreferences.keywords && Array.isArray(summaryData.keywords) && summaryData.keywords.length > 0) {
       finalSummary += `## Keywords\n${summaryData.keywords.join(', ')}\n\n`;
     }
     if (summaryPreferences.bullet_gist && summaryData.bullet_gist) {
       finalSummary += `## Key Points\n${summaryData.bullet_gist}\n\n`;
     }
-    const extendedSummary = meeting.summaryFileContent ??
-      (meeting.summary?.extended_sections?.map(e => `➡️ ${e.title}:\n${e.content}`).join('\n\n'));
-    if (summaryPreferences.extended_sections && extendedSummary) {
-      finalSummary += `## Detailed Sections\n${extendedSummary}\n\n`;
+    if (meeting.summary.extended_sections && summaryPreferences.extended_sections) {
+        const selectedSections = meeting.summary.extended_sections
+            .filter(section => summaryPreferences.extended_sections[section.title])
+            .map(section => `## ${section.title}\n${section.content}`)
+            .join('\n\n');
+        if (selectedSections) {
+            finalSummary += `${selectedSections}\n\n`;
+        }
     }
-
     setSummaryText(finalSummary);
   };
 
-  // DB functions (inmein koi badlav nahi, sirf updateSummary mein ek chhota sa fix)
-  async function upsertMeetingToDb(data) {
-    // ... Yeh function poora same rahega ...
-    try {
-        const extendedSummary = data.summary?.extended_sections
-          ?.map(e => `➡️ ${e.title}:\n${e.content}`)
-          .join('\n\n') ?? "";
-  
-        const meetingDate = data?.date ? (typeof data.date === "number" ? new Date(Number(data.date)).toISOString() : new Date(data.date).toISOString()) : null;
-  
-        const payload = {
-          FirefliesId: String(data?.id ?? ""),
-          Title: data?.title ?? "",
-          MeetingDate: meetingDate,
-          DurationSeconds: Math.round(Number(data?.duration ?? 0)),
-          TranscriptJson: JSON.stringify(data?.sentences ?? []),
-          Summary: data?.summary?.overview ?? data?.summary?.short_summary ?? "",
-          BulletGist: data.summary?.bullet_gist ?? "",
-          SummaryFileContent: extendedSummary
-        };
-        const res = await fetch(`${API}/api/meetings/upsert`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error(await res.text() || `Status ${res.status}`);
-        const saved = await res.json();
-        if (saved?.id) setDbId(saved.id);
-      } catch (err) {
-        console.error("Upsert failed:", err);
-      }
-  }
-
-  async function downloadSummaryFile() {
-    // ... Yeh function poora same rahega ...
+  const handleSaveAll = async () => {
     if (!dbId) return alert("Meeting not saved in DB yet.");
-    try {
-        const res = await fetch(`${API}/api/meetings/${dbId}/download-summary`);
-        if (!res.ok) throw new Error(await res.text());
-        const blob = await res.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "summary.txt";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.URL.revokeObjectURL(url);
-    } catch (err) {
-        console.error(err);
-        alert("Failed to download summary.");
-    }
-  }
-
-  async function updateSummary() {
-    if (!dbId) return alert("Wait until meeting is saved to DB first.");
     setSaving(true);
     try {
-      const res = await fetch(`${API}/api/meetings/${dbId}/summary`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        // ✅ FIX: 'summary' ki jagah 'summaryText' state ko save karein
-        body: JSON.stringify({ summary: summaryText })
-      });
-      if (!res.ok) throw new Error(await res.text());
-      alert("Summary updated successfully.");
+      await Promise.all([
+        fetch(`${API}/api/meetings/${dbId}/summary`, {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ summary: summaryText })
+        }),
+        fetch(`${API}/api/meetings/${dbId}/preferences`, {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ preferences: summaryPreferences })
+        })
+      ]);
+      alert("Summary and preferences saved successfully!");
     } catch (err) {
       console.error(err);
-      alert(`Summary update failed: ${err.message}`);
+      alert("Failed to save changes.");
     } finally {
       setSaving(false);
     }
+  };
+
+  async function upsertMeetingToDb(data) {
+    try {
+      const payload = {
+          FirefliesId: String(data?.id ?? ""), Title: data?.title ?? "",
+          MeetingDate: data?.date ? new Date(data.date).toISOString() : null,
+          DurationSeconds: Math.round(Number(data?.duration ?? 0)),
+
+
+          TranscriptJson: JSON.stringify(data?.sentences ?? []),
+          Summary: data?.summary?.overview ?? data?.summary?.short_summary ?? "",
+          BulletGist: data.summary?.bullet_gist ?? null,
+
+          ActionItems: Array.isArray(data.summary?.action_items) 
+            ? JSON.stringify(data.summary.action_items) 
+            : data.summary?.action_items ?? null,
+          Keywords: Array.isArray(data.summary?.keywords) 
+            ? JSON.stringify(data.summary.keywords) 
+            : data.summary?.keywords ?? null,
+
+            ExtendedSectionsJson: JSON.stringify(data.summary?.extended_sections ?? null),
+          AudioUrl: data?.audio_url ?? null
+      };
+      const res = await fetch(`${API}/api/meetings/upsert`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const saved = await res.json();
+      if (saved?.id) setDbId(saved.id);
+    } catch (err) { console.error("Upsert failed:", err); }
   }
 
-  if (loading) return <div style={{ textAlign: "center", marginTop: "60px" }}>Loading meeting details...</div>;
+  async function downloadSummaryFile() {
+    if (!dbId) return alert("Meeting not saved yet.");
+    const blob = new Blob([summaryText], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${meeting.title}-summary.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+  }
+  
+  if (loading || !summaryPreferences) return <LoadingSkeleton />;
   if (!meeting) return <div style={{ textAlign: "center", marginTop: "60px" }}>Meeting not found.</div>;
 
   const d = parseDate(meeting.date);
   const audioSrc = meeting?.audio_url ? (meeting.audio_url.startsWith('http') ? meeting.audio_url : `${API}${meeting.audio_url}`) : null;
 
+
+  console.log("Meeting Data:", meeting);
+
   return (
-    <div style={{ padding: "20px", maxWidth: "960px", margin: "auto" }}>
-      {/* Header */}
-      <div style={{ display: "flex", alignItems: "center", gap: "20px", marginBottom: "28px", flexWrap: "wrap", position: "sticky", top: 0, backgroundColor: "var(--card)", padding: "14px 24px", boxShadow: "0 2px 8px rgba(0,0,0,0.1)", zIndex: 100, borderRadius: "10px" }}>
-        <button onClick={() => navigate(-1)} aria-label="Go back"><ArrowLeftFromLine /></button>
-        <div style={{ flex: "1 1 auto", minWidth: 0 }}>
-          <h2 style={{ margin: 0, fontWeight: 700, fontSize: "1.8rem", color: "var(--accent-2)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={meeting.title}>
-            {meeting.title}
-          </h2>
-          <div style={{ color: "var(--muted)", fontSize: "0.9rem", whiteSpace: "nowrap", marginTop: "4px" }}>
-            {d ? d.toLocaleString() : ""} • Duration: {Math.round(meeting.duration)} Minutes
-          </div>
+    <div style={{ padding: "24px", maxWidth: "1000px", margin: "auto", fontFamily: "'Inter', sans-serif", backgroundColor: '#f8fafc', color: '#0f172a' }}>
+      
+      
+      <header
+  style={{
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: "22px 28px",
+    marginBottom: "36px",
+    borderRadius: "24px",
+    background: "linear-gradient(135deg, #ffffff 0%, #f9fafb 100%)",
+    boxShadow: "0 12px 40px -8px rgba(22, 34, 51, 0.08)",
+    border: "1px solid rgba(226, 232, 240, 0.6)",
+    backdropFilter: "blur(12px)",
+  }}
+>
+  {/* Left Section: Back Button + Title */}
+  <div style={{ display: "flex", alignItems: "center", gap: "20px", minWidth: 0 }}>
+    {/* Back Button */}
+    <button
+      onClick={() => navigate(-1)}
+      aria-label="Go back"
+      style={{
+        backgroundColor: "#f8fafc",
+        border: "1px solid #e2e8f0",
+        borderRadius: "16px",
+        width: "50px",
+        height: "50px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: "pointer",
+        transition: "all 0.25s ease",
+        color: "#334155",
+        flexShrink: 0,
+        boxShadow: "0 4px 8px rgba(0,0,0,0.04)",
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.transform = "translateY(-2px) scale(1.05)";
+        e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,0,0,0.08)";
+        e.currentTarget.style.backgroundColor = "#f1f5f9";
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.transform = "translateY(0) scale(1)";
+        e.currentTarget.style.boxShadow = "0 4px 8px rgba(0,0,0,0.04)";
+        e.currentTarget.style.backgroundColor = "#f8fafc";
+      }}
+    >
+      <ArrowLeftFromLine size={22} />
+    </button>
+
+    {/* Meeting Title + Metadata */}
+    <div style={{ minWidth: 0 }}>
+      <h1
+        style={{
+          margin: 0,
+          fontWeight: 800,
+          fontSize: "1.9rem",
+          letterSpacing: "-0.03em",
+          color: "#0f172a",
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+        }}
+        title={meeting.title}
+      >
+        {meeting.title}
+      </h1>
+      <div
+        style={{
+          marginTop: "10px",
+          fontSize: "1rem",
+          fontWeight: 500,
+          color: "#475569",
+          display: "flex",
+          alignItems: "center",
+          gap: "18px",
+        }}
+      >
+        {/* Date with Icon */}
+        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          <span style={{ fontSize: "1.1rem" }}>📅</span>
+          <span>{d ? d.toLocaleDateString(undefined, { dateStyle: "long" }) : ""}</span>
+        </div>
+
+        {/* Duration with Icon */}
+        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+          <span style={{ fontSize: "1.1rem" }}>⏱️</span>
+          <span>{Math.round(meeting.duration)} Minutes</span>
         </div>
       </div>
+    </div>
+  </div>
 
-      {/* ✅ ADDED: Naya Customization Section */}
-      <section style={{ backgroundColor: "var(--card)", padding: "24px", borderRadius: "14px", boxShadow: "0 12px 36px rgba(15,23,42,0.1)", marginBottom: "20px" }}>
-        <h3 style={{ fontWeight: 600, marginBottom: "16px", fontSize: "1.15rem", color: "var(--accent)" }}>
-          Customize Summary
-        </h3>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "16px", alignItems: 'center' }}>
-          {Object.keys(summaryPreferences).map((key) => (
-            <label key={key} style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }}>
-              <input
-                type="checkbox"
-                checked={summaryPreferences[key]}
-                onChange={() => {
-                  setSummaryPreferences(prev => ({ ...prev, [key]: !prev[key] }));
-                }}
+  {/* Right Section (Future buttons if needed) */}
+  <div></div>
+</header>
+
+
+      
+      <section className="card">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+          <Settings2 size={24} color="#4f46e5" />
+          <h3 style={{ margin: 0, fontWeight: 600, fontSize: "1.25rem" }}>
+            Customize Summary
+          </h3>
+        </div>
+        <div style={{ 
+          display: "grid", 
+          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', 
+          gap: "12px", 
+          marginBottom: "20px" 
+        }}>
+          {['overview', 'action_items', 'keywords', 'bullet_gist'].map((key) => (
+            <div 
+              key={key} 
+              style={{
+                border: '1px solid #e2e8f0',
+                borderRadius: '10px',
+                padding: '10px 14px',
+                background: summaryPreferences[key] ? '#eef2ff' : '#ffffff',
+                transition: 'all 0.2s ease',
+                cursor: 'pointer'
+              }}
+              onClick={() => setSummaryPreferences(prev => ({ ...prev, [key]: !prev[key] }))}
+            >
+              <CustomCheckbox
+                label={key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                checked={!!summaryPreferences[key]}
+                onChange={() => {}}
               />
-              {key.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
-            </label>
+            </div>
           ))}
         </div>
-        {/* ✅ ADDED: Step 4 ka Regenerate Button */}
-        <div style={{ marginTop: '20px' }}>
+
+        {summaryPreferences.extended_sections && Object.keys(summaryPreferences.extended_sections).length > 0 && (
+          <details 
+            style={{ 
+              border: '1px solid #e2e8f0', 
+              borderRadius: '12px', 
+              padding: '16px 18px', 
+              background: '#fafafa'
+            }}
+          >
+            <summary style={{ fontWeight: 600, fontSize: '1rem', cursor: 'pointer' }}>
+              Detailed Sections ({Object.keys(summaryPreferences.extended_sections).length})
+            </summary>
+            <div style={{ 
+              display: 'flex', 
+              flexDirection: 'column', 
+              gap: '10px', 
+              marginTop: '14px', 
+              maxHeight: '220px', 
+              overflowY: 'auto'
+            }}>
+              {Object.keys(summaryPreferences.extended_sections).map((title) => (
+                <div 
+                  key={title}
+                  style={{
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '8px',
+                    padding: '8px 12px',
+                    background: summaryPreferences.extended_sections[title] ? '#f1f5f9' : '#ffffff',
+                    cursor: 'pointer'
+                  }}
+                  onClick={() => {
+                    setSummaryPreferences(prev => ({
+                      ...prev, 
+                      extended_sections: { 
+                        ...prev.extended_sections, 
+                        [title]: !prev.extended_sections[title] 
+                      }
+                    }));
+                  }}
+                >
+                  <CustomCheckbox
+                    label={title}
+                    checked={summaryPreferences.extended_sections[title]}
+                    onChange={() => {}}
+                  />
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+
+        <div style={{ marginTop: '24px', display: 'flex', justifyContent: 'flex-start' }}>
           <button onClick={handleRegenerateSummary} className="btn btn-secondary">
+            <RefreshCw size={16} style={{ marginRight: '8px' }} />
             Regenerate from Selected
           </button>
         </div>
       </section>
 
-      {/* Summary Section */}
-      <section style={{ backgroundColor: "var(--card)", padding: "24px", borderRadius: "14px", boxShadow: "0 12px 36px rgba(15,23,42,0.1)", marginBottom: "32px", display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-          <label htmlFor="summary-textarea" style={{ fontWeight: 600, fontSize: "1.15rem", color: "var(--accent)" }}>
-            Meeting Summary (editable)
-          </label>
-          <button onClick={downloadSummaryFile}><Download /></button>
+      <section className="card">
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+          <h3 style={{ fontWeight: 600, fontSize: "1.25rem" }}>Meeting Summary</h3>
+          <div style={{ display: "flex", gap: "12px" }}>
+            <button onClick={downloadSummaryFile} className="icon-btn" title="Download Summary">
+              <Download size={18}/>
+            </button>
+            <button 
+              onClick={() => setPreviewMode(prev => !prev)} 
+              className="icon-btn" 
+              title={previewMode ? "Switch to Edit" : "Switch to Preview"}
+            >
+              {previewMode ? "✏️" : "👁️"}
+            </button>
+          </div>
         </div>
-        {/* ✅ FIX: textarea ko 'summaryText' state se connect kiya */}
-        <textarea id="summary-textarea" ref={textAreaRef} value={summaryText} onChange={(e) => setSummaryText(e.target.value)} rows={10} placeholder="Edit the meeting summary here..." aria-label="Edit meeting summary" style={{ resize: "vertical", fontFamily: "inherit", fontSize: "1rem", padding: "14px", borderRadius: "10px", border: "1px solid var(--border-muted)", minHeight: "140px", boxSizing: "border-box" }} />
-        <div style={{ marginTop: "20px" }}>
-          <button onClick={updateSummary} disabled={!dbId || saving} aria-live="polite" className="btn btn-primary">
-            {saving ? "Saving..." : "Save Manual Edits"}
+        {previewMode ? (
+          <div className="summary-view">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                h2: ({ node, ...props }) => {
+                  const text = props.children[0];
+                  let bg = "#475569";
+                  if (typeof text === 'string') {
+                      if (text.includes("Overview")) bg = "#2563eb";
+                      else if (text.includes("Action Items")) bg = "#16a34a";
+                      else if (text.includes("Keywords")) bg = "#f59e0b";
+                      else if (text.includes("Key Points")) bg = "#9333ea";
+                  }
+                  return <h2 {...props} style={{ backgroundColor: bg, color: "white", fontSize: "1rem", fontWeight: 600, display: "inline-block", padding: "8px 16px", borderRadius: "8px", margin: "16px 0 12px 0" }} />;
+                },
+              }}
+            >
+              {summaryText}
+            </ReactMarkdown>
+          </div>
+        ) : (
+          <textarea
+            ref={textAreaRef}
+            value={summaryText}
+            onChange={(e) => setSummaryText(e.target.value)}
+            style={{
+              width: "100%", minHeight: "250px", resize: "none", padding: "16px",
+              border: "1px solid #e2e8f0", borderRadius: "12px", fontSize: "15px",
+              lineHeight: 1.6, fontFamily: "inherit", background: "#f8fafc"
+            }}
+          />
+        )}
+        <div style={{ marginTop: "24px", display: 'flex', justifyContent: 'flex-start' }}>
+          <button onClick={handleSaveAll} disabled={!dbId || saving} className="btn btn-primary">
+            <Save size={16} style={{marginRight: '8px'}}/>
+            {saving ? "Saving..." : "Save Summary & Preferences"}
           </button>
         </div>
       </section>
 
-      {/* Baaki ka JSX neeche same rahega... */}
-      {meeting.summary?.bullet_gist && (
-        <section style={{ backgroundColor: "var(--card)", padding: "24px", borderRadius: "14px", boxShadow: "0 12px 36px rgba(15,23,42,0.1)", marginBottom: "32px" }}>
-          <h3 style={{ fontWeight: 600, marginBottom: "16px", fontSize: "1.15rem", color: "var(--accent)" }}>
-            Original Key Points
-          </h3>
-          <div
-            style={{ whiteSpace: 'pre-wrap', lineHeight: '1.6' }}
-            dangerouslySetInnerHTML={{ __html: meeting.summary.bullet_gist.replace(/\n/g, '<br />') }}
-          />
-        </section>
-      )}
-
-      {/* Transcript toggle */}
-      <div style={{ marginBottom: "12px" }}>
-        <button onClick={() => setTranscriptOpen((open) => !open)} aria-expanded={transcriptOpen} aria-controls="transcript-section" style={{ padding: "10px 20px", borderRadius: "12px" }} className="btn btn-ghost">
+      <div style={{ marginBottom: "16px" }}>
+        <button onClick={() => setTranscriptOpen((open) => !open)} className="btn btn-ghost">
           {transcriptOpen ? "Hide Transcript ▲" : "Show Transcript ▼"}
         </button>
       </div>
-
-      {/* Transcript Section */}
-      <section id="transcript-section" tabIndex={0} aria-label="Meeting transcript" style={{ maxHeight: transcriptOpen ? "350px" : "0", overflowY: transcriptOpen ? "auto" : "hidden", transition: "max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1)", backgroundColor: "var(--card)", padding: transcriptOpen ? "16px" : "0 16px", borderRadius: "14px", boxShadow: transcriptOpen ? "0 12px 36px rgba(15,23,42,0.1)" : "none", marginBottom: transcriptOpen ? "40px" : "0" }}>
-        {/* ... Transcript ka poora JSX code same rahega ... */}
-        {transcriptOpen && (
-          <>
-            {audioSrc && (
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", padding: "6px 10px", borderRadius: "8px", background: "rgba(255, 255, 255, 0.04)", border: "1px solid rgba(255, 255, 255, 0.08)", marginBottom: "10px" }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  <Music4 size={20} color="var(--accent)" />
-                  <span style={{ fontSize: "0.85rem", color: "var(--accent)", whiteSpace: "nowrap" }}>
-                    Want to listen to the Transcript?
-                  </span>
-                </div>
-                <audio controls src={audioSrc} style={{ height: "28px", minWidth: "120px", maxWidth: "250px" }}>
-                  Your browser does not support the audio element.
-                </audio>
-              </div>
-            )}
-            {meeting.sentences?.length ? (
-              meeting.sentences.map((s) => (
-                <p key={s.index} style={{ marginBottom: "12px", wordBreak: "break-word" }}>
-                  <b style={{ color: "var(--accent-2)", fontStyle: "italic" }}>{s.speaker_name ?? "Speaker"}</b>: {s.text}
-                </p>
-              ))
-            ) : (
-              <div style={{ padding: "24px", textAlign: "center", fontStyle: "italic" }}>
-                Transcript not available
-              </div>
-            )}
-          </>
+      <section style={{ maxHeight: transcriptOpen ? "500px" : "0", overflowY: 'auto', transition: "all 0.5s ease-in-out", padding: transcriptOpen ? '24px' : '0 24px' }} className={transcriptOpen ? 'card' : ''}>
+        {audioSrc && (
+          <div style={{ marginBottom: '24px' }}>
+            <h4 style={{marginTop: 0, marginBottom: '12px', fontSize: '1.1rem'}}>Listen to Recording</h4>
+            <audio controls src={audioSrc} style={{ width: '100%' }}>
+              Your browser does not support the audio element.
+            </audio>
+          </div>
+        )}
+        {meeting.sentences?.length ? (
+          meeting.sentences.map((s) => (
+            <p key={s.index} style={{ marginBottom: "16px", lineHeight: 1.7 }}>
+              <b style={{ color: "#4f46e5", display: 'block', marginBottom: '2px' }}>{s.speaker_name ?? "Speaker"}</b> {s.text}
+            </p>
+          ))
+        ) : (
+          <div style={{ padding: "24px", textAlign: "center", fontStyle: "italic", color: '#64748b' }}>
+            Transcript not available
+          </div>
         )}
       </section>
 
+      {/* CSS */}
+      <style>{`
+        .card { background-color: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05); border: 1px solid #e2e8f0; margin-bottom: 32px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 12px; padding: 12px 24px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+        .btn-primary { background-color: #4f46e5; color: white; }
+        .btn-primary:disabled { background-color: #a5b4fc; cursor: not-allowed; }
+        .btn-secondary { background-color: #eef2ff; color: #4338ca; }
+        .btn-ghost { background-color: transparent; color: #4338ca; font-weight: 600; }
+        .icon-btn { background-color: #f1f5f9; border: 1px solid transparent; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; }
+        .icon-btn:hover { background-color: #e2e8f0; border-color: #cbd5e1; }
+        .summary-view { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 20px 20px 20px; font-size: 15px; line-height: 1.7; }
+      `}</style>
     </div>
   );
 }

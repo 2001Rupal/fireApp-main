@@ -112,7 +112,7 @@ export default function SavedMeetings() {
                     color: "#7f8c8d",
                   }}
                 >
-                  {new Date(m.createdAt).toLocaleString()}
+                  {m.meetingDate ? new Date(m.meetingDate).toLocaleString() : "Date not available"}
                 </div>
                 <div
                   style={{

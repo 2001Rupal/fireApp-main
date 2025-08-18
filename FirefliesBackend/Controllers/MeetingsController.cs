@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
 using FirefliesBackend.Data;
@@ -5,10 +6,8 @@ using FirefliesBackend.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Text;
 using System;
-using System.Linq;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Threading;
+using Microsoft.Extensions.Configuration;
+using System.Text.Json;
 
 namespace FirefliesBackend.Controllers
 {
@@ -24,20 +23,24 @@ namespace FirefliesBackend.Controllers
         {
             _db = db;
             _httpClientFactory = httpClientFactory;
-            _openAiApiKey = config["OpenAI:ApiKey"]; // Store in appsettings.Development.json or secrets.json
+            _openAiApiKey = config["OpenAI:ApiKey"] ?? "";
         }
+
 
         [HttpGet]
         public async Task<IActionResult> GetAllMeetings()
         {
+            // Fetch all meetings, sorted by MeetingDate in descending order
+            // and return only the necessary fields
+            
             var meetings = await _db.Meetings
-                .OrderByDescending(m => m.CreatedAt)
+                .OrderByDescending(m => m.MeetingDate) // MeetingDate se sort karna behtar hai
                 .Select(m => new
                 {
                     id = m.Id,
                     firefliesId = m.FirefliesId,
                     title = m.Title,
-                    createdAt = m.CreatedAt,
+                    meetingDate = m.MeetingDate, // Sahi date field bhejein
                     summary = m.Summary
                 })
                 .ToListAsync();
@@ -48,72 +51,11 @@ namespace FirefliesBackend.Controllers
         [HttpGet("{id}/download-summary")]
         public async Task<IActionResult> DownloadSummary(int id)
         {
-            var meeting = await _db.Meetings.FirstOrDefaultAsync(m => m.Id == id);
-            if (meeting == null)
-                return NotFound("Meeting not found");
-
-            // Build text file content
+            var meeting = await _db.Meetings.FindAsync(id);
+            if (meeting == null) return NotFound("Meeting not found");
             var textContent = $"Meeting Title: {meeting.Title}\nDate: {meeting.MeetingDate}\n\nSummary:\n{meeting.Summary}";
-
-            // Return as downloadable .txt
             var bytes = Encoding.UTF8.GetBytes(textContent);
             return File(bytes, "text/plain", "summary.txt");
-        }
-
-
-
-[HttpGet("{id}/audio")]
-public async Task<IActionResult> GetAudio(int id)
-{
-    var meeting = await _db.Meetings.FindAsync(id);
-
-    if (meeting == null || meeting.AudioData == null)
-    {
-        return NotFound();
-    }
-
-    
-    var contentType = "audio/mpeg"; // Default MP3
-    if (!string.IsNullOrEmpty(meeting.AudioFileName) && 
-        Path.GetExtension(meeting.AudioFileName).Equals(".wav", StringComparison.OrdinalIgnoreCase))
-    {
-        contentType = "audio/wav";
-    }
-
-    return File(meeting.AudioData, contentType, meeting.AudioFileName);
-}
-
-        [HttpPost("{id}/send-to-openai")]
-        public async Task<IActionResult> SendSummaryToOpenAi(int id)
-        {
-            var meeting = await _db.Meetings.FirstOrDefaultAsync(m => m.Id == id);
-            if (meeting == null)
-                return NotFound("Meeting not found");
-
-            // Create .txt content (runtime only)
-            var textContent = $"Meeting Title: {meeting.Title}\nDate: {meeting.MeetingDate}\n\nSummary:\n{meeting.Summary}";
-
-            var httpClient = _httpClientFactory.CreateClient();
-            httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _openAiApiKey);
-
-            // Send to OpenAI for processing
-            var requestBody = new
-            {
-                model = "gpt-4o-mini", // or your desired model
-                messages = new[]
-                {
-                    new { role = "system", content = "You are a helpful assistant that turns meeting summaries into functional docs, mockups, and markdown." },
-                    new { role = "user", content = $"Here is the meeting summary:\n\n{textContent}\n\nPlease generate:\n1. A functional document\n2. Mockup descriptions\n3. A markdown version" }
-                }
-            };
-
-            var response = await httpClient.PostAsJsonAsync("https://api.openai.com/v1/chat/completions", requestBody);
-
-            if (!response.IsSuccessStatusCode)
-                return StatusCode((int)response.StatusCode, await response.Content.ReadAsStringAsync());
-
-            var result = await response.Content.ReadAsStringAsync();
-            return Ok(result);
         }
 
         [HttpPost("upsert")]
@@ -130,31 +72,36 @@ public async Task<IActionResult> GetAudio(int id)
 
                 if (meeting == null)
                 {
-                    meeting = new Meeting
-                    {
-                        FirefliesId = dto.FirefliesId,
-                        Title = dto.Title ?? "",
-                        MeetingDate = dto.MeetingDate,
-                        DurationSeconds = (int)Math.Round(dto.DurationSeconds),
-                        TranscriptJson = dto.TranscriptJson ?? "",
-                        Summary = dto.Summary ?? "",
-                        SummaryFileContent = "" // Ensure not null
-                    };
+                    meeting = new Meeting { FirefliesId = dto.FirefliesId };
                     _db.Meetings.Add(meeting);
-                    await _db.SaveChangesAsync();
-
-                    return Ok(new { id = meeting.Id, firefliesId = meeting.FirefliesId });
                 }
 
-                meeting.Title = dto.Title ?? meeting.Title;
-                meeting.MeetingDate = dto.MeetingDate ?? meeting.MeetingDate;
+                // Update all properties from the DTO
+                meeting.Title = dto.Title ?? "";
+                
+                    Console.WriteLine($"[LOG 2 - MeetingsController UPSERT]: Frontend se aayi date: {dto.MeetingDate}, Kind: {dto.MeetingDate?.Kind}");
+
+
+                // ✅ YAHI HAI ASLI AUR FINAL FIX
+                if (dto.MeetingDate.HasValue)
+                {
+                    meeting.MeetingDate = DateTime.SpecifyKind(dto.MeetingDate.Value, DateTimeKind.Utc);
+                }
+                else
+                {
+                    meeting.MeetingDate = null;
+                }
+                
                 meeting.DurationSeconds = (int)Math.Round(dto.DurationSeconds);
-                meeting.TranscriptJson = dto.TranscriptJson ?? meeting.TranscriptJson;
-                meeting.Summary = dto.Summary ?? meeting.Summary;
-                meeting.SummaryFileContent = meeting.SummaryFileContent ?? ""; // Ensure not null
-
+                meeting.TranscriptJson = dto.TranscriptJson ?? "";
+                meeting.Summary = dto.Summary ?? "";
+                meeting.BulletGist = dto.BulletGist;
+                meeting.ActionItems = dto.ActionItems;
+                meeting.Keywords = dto.Keywords;
+                meeting.ExtendedSectionsJson = dto.ExtendedSectionsJson;
+                meeting.AudioUrl = dto.AudioUrl;
+                
                 await _db.SaveChangesAsync();
-
                 return Ok(new { id = meeting.Id, firefliesId = meeting.FirefliesId });
             }
             catch (Exception ex)
@@ -163,34 +110,47 @@ public async Task<IActionResult> GetAudio(int id)
                 return StatusCode(500, "Database save failed. Check server logs.");
             }
         }
-
-        [HttpGet("{id}")]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var m = await _db.Meetings.FindAsync(id);
-            if (m == null) return NotFound();
-            return Ok(m);
-        }
-
+        
         [HttpPut("{id}/summary")]
         public async Task<IActionResult> UpdateSummary(int id, [FromBody] UpdateSummaryDto dto)
         {
             var m = await _db.Meetings.FindAsync(id);
             if (m == null) return NotFound();
-            m.Summary = dto.Summary;
+            m.UserEditedSummary = dto.Summary; 
+            await _db.SaveChangesAsync();
+            return NoContent();
+        }
+
+        [HttpPut("{id}/preferences")]
+        public async Task<IActionResult> UpdatePreferences(int id, [FromBody] UpdatePreferencesDto dto)
+        {
+            var meeting = await _db.Meetings.FindAsync(id);
+            if (meeting == null)
+            {
+                return NotFound();
+            }
+            meeting.SummaryPreferencesJson = JsonSerializer.Serialize(dto.Preferences);
             await _db.SaveChangesAsync();
             return NoContent();
         }
     }
 
+    // DTOs
+    
     public record SaveMeetingDto(
         string FirefliesId,
         string Title,
         DateTime? MeetingDate,
         double DurationSeconds,
         string TranscriptJson,
-        string Summary
+        string Summary,
+        string? BulletGist,
+        string? ActionItems,
+        string? Keywords,
+        string? ExtendedSectionsJson,
+        string? AudioUrl
     );
 
     public record UpdateSummaryDto(string Summary);
+    public record UpdatePreferencesDto(JsonElement Preferences);
 }
